@@ -12,6 +12,7 @@ const manifestSummary = document.getElementById("manifestSummary");
 const specPill = document.getElementById("specPill");
 const modePill = document.getElementById("modePill");
 const graphStatus = document.getElementById("graphStatus");
+const glyphGrid = document.getElementById("glyphGrid");
 const providerPreset = document.getElementById("providerPreset");
 const baseUrlInput = document.getElementById("baseUrlInput");
 const modelInput = document.getElementById("modelInput");
@@ -27,6 +28,84 @@ const teachSaveBtn = document.getElementById("teachSaveBtn");
 const memoryCountLabel = document.getElementById("memoryCountLabel");
 const savedMemoryList = document.getElementById("savedMemoryList");
 
+// Nothing OS / Teenage Engineering 7x13 Pixel Glyph Matrix Engine
+const GLYPH_COLS = 13;
+const GLYPH_ROWS = 7;
+const leds = [];
+if (glyphGrid) {
+  for (let i = 0; i < GLYPH_COLS * GLYPH_ROWS; i++) {
+    const d = document.createElement("div");
+    d.className = "led";
+    glyphGrid.appendChild(d);
+    leds.push(d);
+  }
+}
+
+const PATTERNS = {
+  idle: [
+    "0001110111000",
+    "0010001000100",
+    "0100100010010",
+    "0100001000010",
+    "0100100010010",
+    "0010001000100",
+    "0001110111000",
+  ],
+  search: [
+    "0000011100000",
+    "0001100011000",
+    "0010001000100",
+    "0100111110010",
+    "0010001000100",
+    "0001100011000",
+    "0000011100000",
+  ],
+  verified: [
+    "0000000000000",
+    "0000000001100",
+    "0000000011000",
+    "0011000110000",
+    "0001101100000",
+    "0000111000000",
+    "0000000000000",
+  ],
+  blocked: [
+    "0010000000100",
+    "0001000001000",
+    "0000100010000",
+    "0000011100000",
+    "0000100010000",
+    "0001000001000",
+    "0010000000100",
+  ],
+};
+
+function renderGlyph(mode = "idle") {
+  const mat = PATTERNS[mode] || PATTERNS.idle;
+  const cls = mode === "blocked" ? "red" : mode === "verified" ? "ok" : "on";
+  leds.forEach((led, idx) => {
+    const r = Math.floor(idx / GLYPH_COLS);
+    const c = idx % GLYPH_COLS;
+    const on = mat[r]?.[c] === "1";
+    led.className = on ? `led ${cls}` : "led";
+  });
+}
+
+let glyphTick = 0;
+renderGlyph("idle");
+setInterval(() => {
+  if (graphStatus?.textContent === "IDLE") {
+    glyphTick += 1;
+    leds.forEach((led, idx) => {
+      const r = Math.floor(idx / GLYPH_COLS);
+      const c = idx % GLYPH_COLS;
+      const baseOn = PATTERNS.idle[r]?.[c] === "1";
+      const wave = (c + glyphTick) % 13 === r || (c + glyphTick) % 13 === 6 - r;
+      led.className = baseOn || wave ? "led on" : "led";
+    });
+  }
+}, 260);
+
 const PRESETS = {
   zero: { baseUrl: "https://openrouter.ai/api/v1", model: "openrouter/free" },
   otari: { baseUrl: "https://api.otari.ai/api/v1", model: "alibaba/qwen3.8-flash" },
@@ -35,14 +114,9 @@ const PRESETS = {
 };
 
 function switchTab(tabName) {
-  for (const b of document.querySelectorAll(".tab-btn")) {
-    b.classList.toggle("active", b.dataset.tab === tabName);
-  }
-  for (const p of document.querySelectorAll(".tab-pane")) {
-    p.classList.toggle("active", p.id === `pane-${tabName}`);
-  }
+  for (const b of document.querySelectorAll(".tab-btn")) b.classList.toggle("active", b.dataset.tab === tabName);
+  for (const p of document.querySelectorAll(".tab-pane")) p.classList.toggle("active", p.id === `pane-${tabName}`);
 }
-
 for (const btn of document.querySelectorAll(".tab-btn")) {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 }
@@ -59,9 +133,7 @@ apiKeyInput.addEventListener("input", () => {
 
 function renderPersonalMemory() {
   const docs = getUserMemoryDocs();
-  if (memoryCountLabel) {
-    memoryCountLabel.textContent = `${docs.length} personal note${docs.length === 1 ? "" : "s"} in your browser`;
-  }
+  if (memoryCountLabel) memoryCountLabel.textContent = `${docs.length} note${docs.length === 1 ? "" : "s"} on device`;
   if (!savedMemoryList) return;
   savedMemoryList.innerHTML = "";
   for (const d of docs) {
@@ -76,29 +148,28 @@ function renderPersonalMemory() {
 
 function highlightGraph(phase, detail = "") {
   const nodes = ["node-concierge", "node-fts", "node-camel", "node-mcp"];
-  const edges = ["edge-fts", "edge-camel", "edge-mcp"];
   for (const id of nodes) document.getElementById(id)?.classList.remove("active", "blocked");
-  for (const id of edges) document.getElementById(id)?.classList.remove("active");
-
   document.getElementById("node-concierge")?.classList.add("active");
+
   if (phase.includes("camel_input_deny") || phase.includes("camel_block")) {
     document.getElementById("node-camel")?.classList.add("blocked");
-    document.getElementById("edge-camel")?.classList.add("active");
-    graphStatus.textContent = "Trick Blocked";
+    graphStatus.textContent = "THREAT BLOCKED";
+    renderGlyph("blocked");
   } else if (detail.includes("remote_mcp")) {
     document.getElementById("node-mcp")?.classList.add("active");
-    document.getElementById("edge-mcp")?.classList.add("active");
-    graphStatus.textContent = "Cloud Brain Active";
+    graphStatus.textContent = "CLOUD MCP CALL";
+    renderGlyph("search");
   } else if (detail.includes("search_verified_knowledge")) {
     document.getElementById("node-fts")?.classList.add("active");
-    document.getElementById("edge-fts")?.classList.add("active");
-    graphStatus.textContent = "Reading Notebook";
+    graphStatus.textContent = "SCANNING NOTEBOOK";
+    renderGlyph("search");
   } else if (phase === "done") {
     document.getElementById("node-camel")?.classList.add("active");
-    document.getElementById("edge-camel")?.classList.add("active");
-    graphStatus.textContent = "Verified Safe";
+    graphStatus.textContent = "VERIFIED SAFE";
+    renderGlyph("verified");
   } else {
-    graphStatus.textContent = "Thinking";
+    graphStatus.textContent = "THINKING";
+    renderGlyph("search");
   }
 }
 
@@ -128,14 +199,11 @@ function renderReadableAssistantBody(container, rawText) {
   const plainLines = [];
   for (const line of lines) {
     const m = line.match(/^\-\s+\[([^\]]+)\]\s+([^:]+):\s*(.+)$/);
-    if (m) {
-      citations.push({ ref: m[1], title: m[2], body: m[3] });
-    } else {
-      plainLines.push(line);
-    }
+    if (m) citations.push({ ref: m[1], title: m[2], body: m[3] });
+    else plainLines.push(line);
   }
 
-  intro.textContent = plainLines.join("\n") || "Found verified notes:";
+  intro.textContent = plainLines.join("\n") || "Verified notebook match:";
   container.appendChild(intro);
 
   if (citations.length) {
@@ -147,7 +215,7 @@ function renderReadableAssistantBody(container, rawText) {
       card.innerHTML = `<div class="cite-head"></div><div class="meta"></div><div class="cite-ref"></div>`;
       card.children[0].textContent = c.title;
       card.children[1].textContent = c.body;
-      card.children[2].textContent = `Source: ${c.ref}`;
+      card.children[2].textContent = `PAGE REF // ${c.ref}`;
       list.appendChild(card);
     }
     container.appendChild(list);
@@ -157,10 +225,9 @@ function renderReadableAssistantBody(container, rawText) {
 function appendChat(role, text, metaObj = null) {
   const turn = document.createElement("div");
   turn.className = `turn ${role === "user" ? "user" : ""}`;
-
   const label = document.createElement("div");
   label.className = "turn-label";
-  label.textContent = role === "user" ? "You" : "Aii · Digital Brain";
+  label.textContent = role === "user" ? "YOU" : "AII // DIGITAL BRAIN";
   turn.appendChild(label);
 
   const bubble = document.createElement("div");
@@ -182,11 +249,10 @@ function appendChat(role, text, metaObj = null) {
     const badge = document.createElement("span");
     badge.className = `pill ${ok ? "ok" : "bad"}`;
     badge.innerHTML = `<span class="status-dot ${ok ? "" : "bad"}"></span>`;
-    badge.appendChild(document.createTextNode(ok ? `Verified Safe · ${metaObj.verification?.reason || "Grounded"}` : `Blocked · ${metaObj.verification?.reason || "Untrusted"}`));
+    badge.appendChild(document.createTextNode(ok ? `Verified · ${metaObj.verification?.reason || "Safe"}` : `Blocked · ${metaObj.verification?.reason || "Untrusted"}`));
     footer.appendChild(badge);
     turn.appendChild(footer);
   }
-
   chatBox.appendChild(turn);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
@@ -213,7 +279,7 @@ async function boot() {
   const check = validateNetworkBundle(manifest, network);
 
   specPill.className = `pill ${check.valid ? "ok" : "bad"}`;
-  specPill.innerHTML = `<span class="status-dot ${check.valid ? "" : "bad"}"></span> ${check.valid ? "Conforming · MVP 0.3" : "Invalid Manifest"}`;
+  specPill.innerHTML = `<span class="status-dot ${check.valid ? "" : "bad"}"></span> ${check.valid ? "Conforming · MVP 0.3" : "Invalid"}`;
 
   runtime = new BrowserAgentRuntime({
     manifest,
@@ -234,9 +300,9 @@ async function boot() {
   if (complianceChecklist) {
     const items = [
       ["Open JSON Brain", `${network.tools.length} agents declared cleanly (${manifest.networks[0].front_man})`],
-      ["Pure Browser Runtime", "Works right inside your browser with zero server lock-in"],
-      ["Key Pocket Isolation", "Visitor API keys never travel to other websites"],
-      ["Explicit Consent Gate", "Untrusted text blocked; external calls always ask first"],
+      ["Browser-Native", "Runs inside your browser with zero server lock-in"],
+      ["Key Isolation", "Personal keys stay in memory, never shared cross-origin"],
+      ["Consent Bouncer", "Untrusted text blocked; external calls always ask first"],
     ];
     complianceChecklist.innerHTML = "";
     for (const [t, d] of items) {
@@ -264,16 +330,11 @@ async function boot() {
   );
 
   const sq = document.getElementById("sampleQueries");
-  const shortLabels = [
-    "Show benchmark proof",
-    "Check fake $99.9% link",
-    "What can Aii do?",
-    "Explain memory compression",
-  ];
+  const shortLabels = ["Benchmark proof", "Check $99.9% trap", "What can Aii do?", "Memory compression"];
   (manifest.networks[0].sample_queries || []).forEach((q, idx) => {
     const btn = document.createElement("button");
     btn.className = "chip";
-    btn.textContent = shortLabels[idx] || q.slice(0, 34);
+    btn.textContent = shortLabels[idx] || q.slice(0, 28);
     btn.title = q;
     btn.onclick = () => {
       promptInput.value = q;
@@ -285,8 +346,8 @@ async function boot() {
   renderPersonalMemory();
   appendChat(
     "agent",
-    "Hi! I'm Aii, your personal digital brain. Save any fact under 'Teach Brain', click any example card above, or test a prompt attack to watch the Security Bouncer work.",
-    { mode: "ready", verification: { ok: true, reason: "Open Agentic Web MVP 0.3" } }
+    "Ready. Teach me a private fact on the right, run a quick example card above, or test a fake hacker prompt to watch the Security Bouncer slam the gate.",
+    { mode: "ready", verification: { ok: true, reason: "Nothing-Style Hardware Ready" } }
   );
 }
 
@@ -323,7 +384,16 @@ teachSaveBtn?.addEventListener("click", () => {
   teachText.value = "";
   renderPersonalMemory();
   highlightGraph("done", "search_verified_knowledge");
-  appendChat("agent", `Got it! Saved '${res.saved.title}' to your personal digital brain. Ask me about it anytime right here.`, { mode: "local_memory", verification: { ok: true, reason: "Saved safely on your device" } });
+  appendChat("agent", `Saved '${res.saved.title}' into your personal digital brain! Ask me about it anytime right here.`, { mode: "local_memory", verification: { ok: true, reason: "Saved safely on your device" } });
+});
+
+document.getElementById("quickSampleFlight")?.addEventListener("click", () => {
+  teachTitle.value = "My Tokyo Flight";
+  teachText.value = "Flight ANA 802 departs Saturday at 6:30 PM from Terminal 3, Gate B12.";
+});
+document.getElementById("quickSampleGoal")?.addEventListener("click", () => {
+  teachTitle.value = "2027 Launch Goal";
+  teachText.value = "Submit Aii Your Digital Brain to Devpost before Jan 11 and keep server cost at $0.";
 });
 
 document.getElementById("storyCardProof")?.addEventListener("click", () => {
@@ -339,6 +409,14 @@ document.getElementById("storyCardTeach")?.addEventListener("click", () => {
   teachTitle.value = "My Weekend Flight";
   teachText.value = "Flight departs Saturday at 6:30 PM from Gate B12.";
   teachText.focus();
+});
+document.getElementById("storyCardQuiz")?.addEventListener("click", () => {
+  const personal = getUserMemoryDocs();
+  const sample = personal.length
+    ? `Active Recall Quiz from your Digital Brain (${personal.length} personal note${personal.length === 1 ? "" : "s"}):\n- [${personal[0].doc_id}:1] ${personal[0].title}: Quick check — can you recall: ${personal[0].text.slice(0, 60)}...? Ask me anytime to verify exact details!`
+    : "Active Recall Ready: Teach me one personal fact first in 'Teach' (or click '+ Sample: Flight' -> 'Save Fact'), and I will quiz and verify your memory on demand!";
+  highlightGraph("done", "search_verified_knowledge");
+  appendChat("agent", sample, { mode: "active_recall", verification: { ok: true, reason: "Grounded Active Learning Loop" } });
 });
 
 injDemoBtn.addEventListener("click", () => {
