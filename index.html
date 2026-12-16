@@ -143,14 +143,17 @@
         </div>
 
         <div id="pane-byok" class="tab-pane">
-          <p class="meta">Run completely offline for $0, or plug in your own Otari, OpenRouter, or Groq key in browser memory.</p>
+          <p class="meta">Run completely offline for $0, or plug in your own OpenRouter, Groq, GitHub Models, Hugging Face, Gemini, or Otari key in browser memory.</p>
           <div>
             <span class="field-label">Inference Mode</span>
             <select id="providerPreset">
               <option value="zero">Built-in Instant Verified Brain ($0 / Offline)</option>
-              <option value="otari">Mozilla Otari Router (BYOK)</option>
               <option value="openrouter">OpenRouter Free Models (BYOK)</option>
               <option value="groq">Groq High-Speed (BYOK)</option>
+              <option value="github">GitHub Models / Copilot PAT (BYOK)</option>
+              <option value="hf">Hugging Face Router (BYOK)</option>
+              <option value="gemini">Google Gemini OpenAI Endpoint (BYOK)</option>
+              <option value="otari">Mozilla Otari Router (BYOK)</option>
             </select>
           </div>
           <div>
@@ -197,7 +200,7 @@
         <div>
           <div class="hero-kicker">[02] MEASURED RESULTS &amp; HARDWARE BENCHMARKS · n=50 HELD-OUT PER SUITE</div>
           <h2 class="panel-title" style="margin-top:4px;">Verified Benchmarks &amp; Capabilities</h2>
-          <p class="panel-sub">Zero test-split leakage on Qwen3-1.7B (`T4` / `Blackwell MIG`), 4-core CPU `llama.cpp`, and fail-closed `aii_verifier`.</p>
+          <p class="panel-sub">Zero test-split leakage on Qwen3-1.7B (<code>T4</code> / <code>Blackwell MIG</code>), 4-core CPU <code>llama.cpp</code>, and fail-closed <code>aii_verifier</code>.</p>
         </div>
         <div class="bench-subtabs" role="tablist">
           <button type="button" class="bench-subbtn active" data-bview="scores">Accuracy Benchmarks</button>
@@ -217,7 +220,7 @@
             <div>
               <div class="cap-tag">SQLITE FTS5 ARCHIVE</div>
               <div class="cap-title">645,143 Facts</div>
-              <p class="story-desc">296.74 MB portable `.sqlite.gz` (794.93 MB raw). Lookup runs in 62.55 ms warm on Windows CPU and 130.9 ms p50 on Blackwell host.</p>
+              <p class="story-desc">296.74 MB portable <code>.sqlite.gz</code> (794.93 MB raw). Lookup runs in 62.55 ms warm on Windows CPU and 130.9 ms p50 on Blackwell host.</p>
             </div>
             <div class="cap-num">62.55 ms</div>
           </div>
@@ -254,7 +257,7 @@
             <div>
               <div class="cap-tag">01 // BROWSER BRAIN ($0)</div>
               <div class="cap-title">Personal Vault &amp; Quiz</div>
-              <p class="story-desc">Save device-local notes (Teach tab), verify exact recall via Active Quiz, run BYOK (Otari / OpenRouter / Groq), and audit 5 MVP 0.3 tools.</p>
+              <p class="story-desc">Save device-local notes (Teach tab), verify exact recall via Active Quiz, run BYOK (OpenRouter / Groq / GitHub / HF / Gemini / Otari), and audit 5 MVP 0.3 tools.</p>
             </div>
             <button type="button" class="chip" data-try="What is in the verified knowledge base for SQLite FTS5?">Test In Terminal</button>
           </div>

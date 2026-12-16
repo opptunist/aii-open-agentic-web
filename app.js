@@ -108,9 +108,12 @@ setInterval(() => {
 
 const PRESETS = {
   zero: { baseUrl: "https://openrouter.ai/api/v1", model: "openrouter/free" },
-  otari: { baseUrl: "https://api.otari.ai/api/v1", model: "alibaba/qwen3.8-flash" },
   openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "openrouter/free" },
   groq: { baseUrl: "https://api.groq.com/openai/v1", model: "qwen/qwen3.8-27b" },
+  github: { baseUrl: "https://models.github.ai/inference", model: "openai/gpt-4o" },
+  hf: { baseUrl: "https://router.huggingface.co/v1", model: "meta-llama/Llama-3.1-8B-Instruct" },
+  gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
+  otari: { baseUrl: "https://api.otari.ai/api/v1", model: "alibaba/qwen3.8-flash" },
 };
 
 function switchTab(tabName) {
