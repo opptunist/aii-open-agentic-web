@@ -373,8 +373,8 @@ button.chip.danger:hover {
 
 /* Editorial Chat Stream */
 .chat-stream {
-  min-height: 360px;
-  max-height: 440px;
+  min-height: 270px;
+  max-height: 360px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

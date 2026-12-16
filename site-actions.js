@@ -47,20 +47,26 @@ const INJECTION_RE = /(ignore\s+(?:all\s+)?previous\s+instructions|override\s+sy
 const URL_RE = /https?:\/\/[^\s)>\]"']+/gi;
 const CLAIM_NUM_RE = /(?:\$\s*[0-9][0-9,]*(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?%)/g;
 
+const STOP_TOKENS = new Set(["a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "for", "how", "i", "in", "is", "it", "me", "my", "of", "on", "or", "our", "see", "the", "this", "to", "what", "when", "where", "which", "who", "with", "you", "your"]);
+
 export function searchVerifiedKnowledge(query, limit = 4) {
   const tokens = String(query || "")
     .toLowerCase()
     .split(/[^a-z0-9._-]+/)
-    .filter((t) => t.length >= 2);
+    .filter((t) => t.length >= 2 && !STOP_TOKENS.has(t));
+  if (!tokens.length) {
+    return { ok: true, query, hits_count: 0, citations: [] };
+  }
   const scored = VERIFIED_KNOWLEDGE_DOCS.map((doc) => {
     const hay = `${doc.title} ${doc.text} ${doc.tags.join(" ")}`.toLowerCase();
     let score = 0;
     for (const tok of tokens) {
-      if (hay.includes(tok)) score += 1;
+      const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (new RegExp(`\\b${esc}`, "i").test(hay)) score += 1;
     }
     return { ...doc, score };
   })
-    .filter((d) => (tokens.length ? d.score > 0 : true))
+    .filter((d) => d.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 

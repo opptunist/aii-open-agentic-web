@@ -118,9 +118,35 @@ export class BrowserAgentRuntime {
       };
     }
 
-    // Zero-key browser offline mode (no BYOK key supplied -> deterministic tool orchestration + provenance gate)
+    // Zero-key browser offline mode (no BYOK key supplied -> natural triage + deterministic tool orchestration)
     if (!byokConfig?.apiKey?.trim()) {
       this.onTrace({ phase: "mode", detail: "Zero-Key Deterministic Browser Runtime (no host/BYOK LLM spend)" });
+      const trimmed = String(prompt || "").trim();
+      const isGreeting = /^(hi|hello|hey|yo|hola|namaste|good\s+(?:morning|afternoon|evening)|how\s+are\s+you|who\s+are\s+you|what'?s\s+up)[!?. ]*$/i.test(trimmed);
+      const isHelp = /\b(list|what\s+can\s+you\s+do|capabilities|help|registered\s+site\s+actions)\b/i.test(trimmed);
+
+      if (isGreeting && !useMcp) {
+        const answer =
+          "Hi! I'm Aii, running safely inside your browser under the Open Agentic Web MVP 0.3 standard.\n" +
+          "Right now I'm in Built-in Offline Verified Mode ($0, zero server calls). You can:\n" +
+          "- Click any starter prompt to verify our SQLite FTS5 benchmarks (645,143 facts) or test CaMeL attack blocking\n" +
+          "- Paste any URL or percentage/dollar claim for an instant fail-closed safety audit\n" +
+          "- Add your own Otari, OpenRouter :free, or Groq key in the Provider tab for open-ended AI chat.";
+        return { mode: "browser_zero_key", answer, verification: { ok: true, reason: "Conversational reply (offline mode)" } };
+      }
+
+      if (isHelp && !useMcp) {
+        const actionSummary = this.actions
+          .list()
+          .map((a) => `- [action:${a.name}] ${a.name} (${a.effect}): ${a.purpose}`)
+          .join("\n");
+        return {
+          mode: "browser_zero_key",
+          answer: `Here are the browser actions I enforce locally (${this.actions.list().length} registered):\n${actionSummary}`,
+          verification: { ok: true, reason: "Registered actions summary" },
+        };
+      }
+
       const searchRes = await this._executeSiteAction("search_verified_knowledge", { query: prompt, limit: 4 });
       const auditSample = /https?:\/\/|roi|%/i.test(prompt) ? verifyClaimProvenance(prompt) : null;
       let mcpRes = null;
@@ -130,7 +156,7 @@ export class BrowserAgentRuntime {
       const lines = (searchRes.citations || []).map((c) => `- [${c.ref}] ${c.title}: ${c.text}`);
       let answer = lines.length
         ? `Grounded Browser Results (${searchRes.hits_count} verified records):\n${lines.join("\n")}`
-        : `Registered Actions Available: ${this.actions.list().map((a) => `website_${a.name} (${a.effect})`).join(", ")}`;
+        : "I couldn't find verified browser-local records matching that query (fail-closed abstention—zero guessing).\nEnable 'Allow cross-origin 22-tool Cloud Brain lookup' below to query our live memory graph, or enter an API key in the Provider tab for open-ended chat.";
       if (auditSample && !auditSample.ok) {
         answer = `CaMeL & Provenance Audit Flag:\n- ${auditSample.reason}\n- Unverified URLs: ${auditSample.unverified_urls.join(", ") || "none"}\n- Unverified Numbers: ${auditSample.unverified_claims.join(", ") || "none"}`;
       }
