@@ -4,72 +4,159 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aii Grounded Agentic Web — Open Agentic Web MVP 0.3 + CaMeL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Aii</div>
+      <div>
+        <div class="brand-title">Aii Grounded Agentic Web</div>
+        <div class="brand-sub">Browser-Native Neuro-SAN Graph · CaMeL Security · Zero Host Cost</div>
+      </div>
+    </div>
     <div class="row">
-      <strong>🌐 Aii Grounded Agentic Web</strong>
       <span id="specPill" class="pill ok">MVP 0.3 Spec: Checking…</span>
-      <span id="modePill" class="pill">Mode: Zero-Key Browser</span>
+      <span id="modePill" class="pill accent">Mode: Zero-Key Browser</span>
       <a href="./agent-manifest.json" target="_blank" class="pill">agent-manifest.json</a>
       <a href="./aii_grounded_web.network.json" target="_blank" class="pill">network.json</a>
       <a href="./agent-mcp.json" target="_blank" class="pill">agent-mcp.json</a>
-    </div>
-    <div class="row">
+      <a href="https://github.com/opptunist/aii-open-agentic-web" target="_blank" class="pill">GitHub Source</a>
       <a href="https://emxea-aii-jarvis-brain.hf.space" target="_blank" class="pill ok">22-Tool MCP Brain</a>
     </div>
   </header>
 
-  <main class="container">
-    <section class="grid-2">
-      <div class="card">
-        <h2 style="margin-top:0;">🤖 Browser-Native Agent Network (`aii_concierge`)</h2>
-        <p class="meta">Runs purely in your browser per Open Agentic Web MVP 0.3: declarative JSON graph, strict CaMeL taint separation, fail-closed provenance gating, zero site-host LLM keys.</p>
-        <div id="sampleQueries" class="row" style="margin:10px 0;"></div>
-        <div id="chatBox" class="chat-box"></div>
-        <div class="row">
-          <input id="promptInput" placeholder="Ask a question, paste an untrusted claim/URL to audit, or inspect capabilities..." />
-          <button id="sendBtn" class="primary">Run In Browser</button>
-        </div>
-        <div class="row" style="margin-top:8px;">
-          <label class="check"><input id="useMcpToggle" type="checkbox" /> Also allow consent-gated remote MCP federation (`emxea/aii-jarvis-brain`)</label>
+  <main class="shell">
+    <section class="hero-banner">
+      <div>
+        <div class="hero-eyebrow">⚡ Open Agentic Web Challenge · MVP Profile 0.3</div>
+        <h1 class="hero-h1">Portable Browser Agent Network with CaMeL Isolation &amp; Fail-Closed Provenance</h1>
+        <p class="hero-desc">Run verified multi-agent retrieval cleanly inside your browser with your own key (Mozilla Otari, OpenRouter <span class="mono">:free</span>, Groq) or zero API keys. Untrusted prompts, peer links, and ungrounded <span class="mono">$</span>/<span class="mono">%</span> claims are screened fail-closed before crossing origin boundaries.</p>
+        <div class="hero-metrics">
+          <div class="metric-box">
+            <div class="metric-val">645,143 Facts</div>
+            <div class="metric-lbl">SQLite FTS5 Benchmark (2×–5× Lift)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val">100% Client Runtime</div>
+            <div class="metric-lbl">Static Pages + Deny-Default sly_data</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val">22 MCP Tools</div>
+            <div class="metric-lbl">Consent-Gated Cross-Origin Bridge</div>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <h3 style="margin-top:0;">🔑 Visitor BYOK Router (Zero Server Lock-In)</h3>
-        <p class="meta">Your API key stays solely inside your browser session and is never transmitted to peer agent sites (`sly_data` deny-by-default). Leave key blank for Zero-Key Browser mode.</p>
-        <div style="display:grid;gap:10px;">
-          <select id="providerPreset">
-            <option value="zero">Zero-Key Offline Deterministic Browser Mode ($0)</option>
-            <option value="openrouter">OpenRouter (:free) — https://openrouter.ai/api/v1</option>
-            <option value="otari">Mozilla Otari Router — https://api.otari.ai/api/v1</option>
-            <option value="groq">Groq OpenAI-Compatible — https://api.groq.com/openai/v1</option>
-          </select>
-          <input id="baseUrlInput" value="https://openrouter.ai/api/v1" placeholder="LLM Router Base URL" />
-          <input id="modelInput" value="openrouter/free" placeholder="Model ID (e.g. openrouter/free, qwen/qwen3.8-27b)" />
-          <input id="apiKeyInput" type="password" placeholder="Optional Visitor BYOK API Key (stays in browser only)" />
+      <div class="graph-box">
+        <div class="graph-title">
+          <span><strong>Live Multi-Agent Graph</strong> (`aii_grounded_web.network.json`)</span>
+          <span id="graphStatus" class="mono">idle</span>
         </div>
-        <hr style="border-color:var(--border);margin:14px 0;" />
-        <h3 style="margin-top:0;">🔗 Peer Agent Site Federation</h3>
-        <p class="meta">Load another Open Agentic Web site by URL (`agent-manifest.json`), inspect its peer policy, and execute with visitor consent.</p>
-        <div class="row">
-          <input id="peerUrlInput" placeholder="https://example.org/agent-site" />
-          <button id="loadPeerBtn">Inspect Peer Manifest</button>
-        </div>
-        <pre id="peerOut" style="margin-top:10px;display:none;"></pre>
+        <svg class="agent-svg" viewBox="0 0 420 155" aria-label="Multi-Agent Delegation Topology">
+          <line id="edge-fts" class="edge-line" x1="210" y1="42" x2="72" y2="105" />
+          <line id="edge-camel" class="edge-line" x1="210" y1="42" x2="210" y2="105" />
+          <line id="edge-mcp" class="edge-line" x1="210" y1="42" x2="348" y2="105" />
+
+          <g transform="translate(135, 8)">
+            <rect id="node-concierge" class="node-rect front" width="150" height="36" rx="9" />
+            <text class="node-title" x="75" y="21" text-anchor="middle">aii_concierge</text>
+            <text class="node-sub" x="75" y="32" text-anchor="middle">front_man · orchestrator</text>
+          </g>
+
+          <g transform="translate(8, 105)">
+            <rect id="node-fts" class="node-rect" width="128" height="42" rx="9" />
+            <text class="node-title" x="72" y="19" text-anchor="middle">fts5_researcher</text>
+            <text class="node-sub" x="72" y="33" text-anchor="middle">doc:line citations</text>
+          </g>
+
+          <g transform="translate(146, 105)">
+            <rect id="node-camel" class="node-rect" width="128" height="42" rx="9" />
+            <text class="node-title" x="64" y="19" text-anchor="middle">camel_guard</text>
+            <text class="node-sub" x="64" y="33" text-anchor="middle">taint + provenance</text>
+          </g>
+
+          <g transform="translate(284, 105)">
+            <rect id="node-mcp" class="node-rect" width="128" height="42" rx="9" />
+            <text class="node-title" x="64" y="19" text-anchor="middle">mcp_bridge</text>
+            <text class="node-sub" x="64" y="33" text-anchor="middle">consent-gated CORS</text>
+          </g>
+        </svg>
       </div>
     </section>
 
-    <section class="grid-2">
+    <section class="workspace-grid">
       <div class="card">
-        <h3 style="margin-top:0;">🛡️ Live Execution Trace &amp; CaMeL Trust Audit</h3>
-        <pre id="traceOut">Ready. Pick a sample prompt or submit your own to see live tool execution &amp; CaMeL security verification.</pre>
+        <div class="card-header">
+          <h2 class="card-title">💬 Interactive Agent Workspace</h2>
+          <button id="injDemoBtn" class="chip danger" title="Test CaMeL guardrail">⚡ Test CaMeL Attack Block</button>
+        </div>
+        <div id="sampleQueries" class="chips"></div>
+        <div id="chatBox" class="chat-box"></div>
+        <div class="input-bar">
+          <input id="promptInput" placeholder="Ask a question, paste an external URL/claim to audit, or inspect site actions..." />
+          <button id="sendBtn" class="primary">Run In Browser</button>
+        </div>
+        <label class="check">
+          <input id="useMcpToggle" type="checkbox" />
+          Enable consent-gated cross-origin MCP calls (<span class="mono">emxea/aii-jarvis-brain</span>)
+        </label>
       </div>
+
       <div class="card">
-        <h3 style="margin-top:0;">📋 Published Manifest &amp; Spec Conformance</h3>
-        <pre id="manifestSummary">Loading agent-manifest.json…</pre>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="byok">🔑 BYOK Router</button>
+          <button class="tab-btn" data-tab="trace">🛡️ Trace &amp; CaMeL</button>
+          <button class="tab-btn" data-tab="peer">🔗 Peer Web</button>
+          <button class="tab-btn" data-tab="spec">📋 Spec Audit</button>
+        </div>
+
+        <div id="pane-byok" class="tab-pane active">
+          <p class="meta">Choose any OpenAI-compatible router. Keys remain strictly in browser memory and never travel to peer agent origins (<span class="mono">sly_data</span> isolated).</p>
+          <div>
+            <span class="field-label">Inference Provider</span>
+            <select id="providerPreset">
+              <option value="zero">Zero-Key Offline Deterministic Mode ($0 / Instant)</option>
+              <option value="otari">Mozilla Otari Router — https://api.otari.ai/api/v1</option>
+              <option value="openrouter">OpenRouter (:free) — https://openrouter.ai/api/v1</option>
+              <option value="groq">Groq OpenAI-Compatible — https://api.groq.com/openai/v1</option>
+            </select>
+          </div>
+          <div>
+            <span class="field-label">Router Base URL</span>
+            <input id="baseUrlInput" value="https://openrouter.ai/api/v1" />
+          </div>
+          <div>
+            <span class="field-label">Model Identifier</span>
+            <input id="modelInput" value="openrouter/free" />
+          </div>
+          <div>
+            <span class="field-label">Visitor API Key (Optional — Browser Memory Only)</span>
+            <input id="apiKeyInput" type="password" placeholder="Leave blank for Zero-Key Browser execution" />
+          </div>
+        </div>
+
+        <div id="pane-trace" class="tab-pane">
+          <p class="meta">Real-time browser orchestration events, site-action dispatches, and CaMeL capability audit verdicts.</p>
+          <pre id="traceOut">Ready. Run any query or security test to inspect step-by-step traces.</pre>
+        </div>
+
+        <div id="pane-peer" class="tab-pane">
+          <p class="meta">Discover another Open Agentic Web site via <span class="mono">agent-manifest.json</span>, inspect its <span class="mono">peer_policy</span>, and load safely with explicit consent.</p>
+          <div class="input-bar">
+            <input id="peerUrlInput" value="https://opptunist.github.io/aii-open-agentic-web" placeholder="https://example.org/agent-site" />
+            <button id="loadPeerBtn" class="primary">Inspect Peer</button>
+          </div>
+          <pre id="peerOut" style="display:none;"></pre>
+        </div>
+
+        <div id="pane-spec" class="tab-pane">
+          <p class="meta">Live self-audit against Cognitive/Neuro-SAN <span class="mono">agent-manifest.json</span> &amp; Open Agentic Web MVP 0.3 conformance rules.</p>
+          <pre id="manifestSummary">Loading manifest conformance report…</pre>
+        </div>
       </div>
     </section>
   </main>
@@ -77,9 +164,9 @@
   <div id="consentModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <h3 style="margin-top:0;">🔒 Visitor Consent Required (CaMeL Boundary)</h3>
-      <p id="consentDesc" class="meta"></p>
+      <p id="consentDesc" class="meta" style="margin-bottom:10px;"></p>
       <pre id="consentPayload"></pre>
-      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+      <div class="row" style="justify-content:flex-end;margin-top:14px;">
         <button id="consentDenyBtn">Deny</button>
         <button id="consentAllowBtn" class="primary">Approve This Action</button>
       </div>
