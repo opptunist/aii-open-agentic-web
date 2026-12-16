@@ -41,7 +41,7 @@
     "front_man": "aii_concierge",
     "available": true,
     "endpoint": "https://emxea-aii-jarvis-brain.hf.space/mcp",
-    "note": "Static browser site runs completely standalone; visitors may opt in via explicit confirmation to federate with the companion CORS-enabled 22-tool MCP brain."
+    "note": "Static browser site runs completely standalone; visitors may opt in via explicit confirmation to federate with the companion CORS-enabled 23-tool MCP brain."
   },
   "theme": {
     "primary": "#38bdf8"

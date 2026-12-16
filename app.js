@@ -180,14 +180,28 @@ function askConsentInModal(title, detailsObj) {
   const modal = document.getElementById("consentModal");
   document.getElementById("consentDesc").textContent = title;
   document.getElementById("consentPayload").textContent = JSON.stringify(detailsObj, null, 2);
+  modal.hidden = false;
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
   modal.classList.add("open");
   return new Promise((resolve) => {
+    const onKey = (ev) => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        cleanup(false);
+      }
+    };
     const cleanup = (val) => {
+      window.removeEventListener("keydown", onKey);
       modal.classList.remove("open");
+      modal.removeAttribute("role");
+      modal.removeAttribute("aria-modal");
+      modal.hidden = true;
       document.getElementById("consentAllowBtn").onclick = null;
       document.getElementById("consentDenyBtn").onclick = null;
       resolve(val);
     };
+    window.addEventListener("keydown", onKey);
     document.getElementById("consentAllowBtn").onclick = () => cleanup(true);
     document.getElementById("consentDenyBtn").onclick = () => cleanup(false);
   });
@@ -361,11 +375,20 @@ async function submitPrompt() {
   appendChat("user", text);
   sendBtn.disabled = true;
   try {
-    const keyVal = providerPreset.value === "zero" ? "" : apiKeyInput.value.trim();
+    const rawKey = apiKeyInput.value.trim();
+    const usePreset = providerPreset.value === "zero" ? "otari" : providerPreset.value;
+    const presetCfg = PRESETS[usePreset] || PRESETS.otari;
+    const byokConfig = rawKey
+      ? {
+          baseUrl: baseUrlInput.value.trim() || presetCfg.baseUrl,
+          model: modelInput.value.trim() || presetCfg.model,
+          apiKey: rawKey,
+        }
+      : null;
     const res = await runtime.runTurn({
       prompt: text,
       useMcp: useMcpToggle.checked,
-      byokConfig: keyVal ? { baseUrl: baseUrlInput.value, model: modelInput.value, apiKey: keyVal } : null,
+      byokConfig,
     });
     highlightGraph(res.mode === "camel_blocked" ? "camel_input_deny" : "done", "");
     appendChat("agent", res.answer, { mode: res.mode, verification: res.verification });

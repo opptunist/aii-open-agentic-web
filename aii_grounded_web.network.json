@@ -64,6 +64,11 @@
       "tools": [
         "website_call_remote_mcp_tool"
       ]
-    }
+    },
+    {"name": "website_search_verified_knowledge", "toolbox": "website_search_verified_knowledge"},
+    {"name": "website_verify_claim_provenance", "toolbox": "website_verify_claim_provenance"},
+    {"name": "website_inspect_camel_safety", "toolbox": "website_inspect_camel_safety"},
+    {"name": "website_inspect_network_manifest", "toolbox": "website_inspect_network_manifest"},
+    {"name": "website_call_remote_mcp_tool", "toolbox": "website_call_remote_mcp_tool"}
   ]
 }

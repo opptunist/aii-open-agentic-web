@@ -22,7 +22,8 @@
         <span id="modePill" class="pill">Offline Brain</span>
         <a href="./agent-manifest.json" target="_blank" class="pill">Manifest</a>
         <a href="https://github.com/opptunist/aii-open-agentic-web" target="_blank" class="pill">GitHub</a>
-        <a href="https://emxea-aii-jarvis-brain.hf.space" target="_blank" class="pill">22-Tool Cloud</a>
+        <a href="https://emxea-aii-jarvis-brain.hf.space" target="_blank" class="pill">23-Tool Cloud</a>
+        <a href="https://emxea-aii-jarvis-brain.hf.space/mobile" target="_blank" class="pill">Mobile PWA</a>
       </div>
     </div>
   </nav>
@@ -61,7 +62,7 @@
           <div id="node-concierge" class="mini-node front">BRAIN CORE</div>
           <div id="node-fts" class="mini-node">NOTEBOOK</div>
           <div id="node-camel" class="mini-node">SHIELD</div>
-          <div id="node-mcp" class="mini-node">22 TOOLS</div>
+          <div id="node-mcp" class="mini-node">23 TOOLS</div>
         </div>
       </div>
     </section>
@@ -107,9 +108,13 @@
           <button id="sendBtn" class="primary">Ask</button>
         </div>
 
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+          <input id="apiKeyInput" type="password" placeholder="BYOK API Key (Otari / OpenRouter / Groq — leave blank for Offline Brain)" style="flex:1;" />
+        </div>
+
         <label class="check">
           <input id="useMcpToggle" type="checkbox" />
-          Bridge to Cloud Brain (22 live MCP tools — asks permission first)
+          Bridge to Cloud Brain (23 live MCP tools — asks permission first)
         </label>
       </div>
 
@@ -147,26 +152,22 @@
           <div>
             <span class="field-label">Inference Mode</span>
             <select id="providerPreset">
-              <option value="zero">Built-in Instant Verified Brain ($0 / Offline)</option>
+              <option value="otari" selected>Mozilla Otari Router (BYOK)</option>
               <option value="openrouter">OpenRouter Free Models (BYOK)</option>
               <option value="groq">Groq High-Speed (BYOK)</option>
               <option value="github">GitHub Models / Copilot PAT (BYOK)</option>
               <option value="hf">Hugging Face Router (BYOK)</option>
               <option value="gemini">Google Gemini OpenAI Endpoint (BYOK)</option>
-              <option value="otari">Mozilla Otari Router (BYOK)</option>
+              <option value="zero">Built-in Instant Verified Brain ($0 / Offline)</option>
             </select>
           </div>
           <div>
             <span class="field-label">Router Endpoint</span>
-            <input id="baseUrlInput" value="https://openrouter.ai/api/v1" />
+            <input id="baseUrlInput" value="https://api.otari.ai/api/v1" />
           </div>
           <div>
             <span class="field-label">Model</span>
-            <input id="modelInput" value="openrouter/free" />
-          </div>
-          <div>
-            <span class="field-label">API Key (Optional · Never Leaves Browser)</span>
-            <input id="apiKeyInput" type="password" placeholder="Blank = instant offline mode" />
+            <input id="modelInput" value="alibaba/qwen3.8-flash" />
           </div>
         </div>
 
@@ -279,9 +280,9 @@
           </div>
           <div class="cap-card">
             <div>
-              <div class="cap-tag">04 // 22-TOOL CLOUD v5</div>
-              <div class="cap-title">MoA + MCTS + Radar</div>
-              <p class="story-desc">Parallel Mixture-of-Agents Council, LATS MCTS, Titans Surprise Memory, AlphaEvolve, Durable StateGraph, Money Radar &amp; AIDE Kaggle ML.</p>
+              <div class="cap-tag">04 // 23-TOOL CLOUD v5</div>
+              <div class="cap-title">MoA + MCTS + Mobile PWA</div>
+              <p class="story-desc">Parallel Mixture-of-Agents Council, LATS MCTS, Titans Surprise Memory, AlphaEvolve, Durable StateGraph, Money Radar, Competition Player &amp; Installable Phone App.</p>
             </div>
             <a href="https://emxea-aii-jarvis-brain.hf.space" target="_blank" class="pill" style="justify-content:center;">Open Cloud Brain v5</a>
           </div>
@@ -290,7 +291,7 @@
     </section>
   </main>
 
-  <div id="consentModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="consentModal" class="modal-backdrop" hidden>
     <div class="modal hw-box">
       <div class="hero-kicker" style="margin-bottom:8px;">PERMISSION GATE // EXTERNAL CALL</div>
       <h3 class="ndot" style="margin:0 0 8px;font-size:1.2rem;">ALLOW AII TO CONNECT EXTERNALLY?</h3>
