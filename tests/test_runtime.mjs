@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BrowserAgentRuntime, validateNetworkBundle } from "../runtime/aii-browser-runtime.js";
+import { teachMemoryNote } from "../site-actions.js";
 
 const manifest = JSON.parse(readFileSync(new URL("../agent-manifest.json", import.meta.url), "utf8"));
 const network = JSON.parse(readFileSync(new URL("../aii_grounded_web.network.json", import.meta.url), "utf8"));
@@ -42,9 +43,16 @@ const r3 = await runtime.runTurn({ prompt: "Audit https://unknown.example/deal p
 assert.match(r3.answer, /https:\/\/unknown\.example\/deal/);
 assert.match(r3.answer, /99\.9%/);
 
-// 4. Cross-origin MCP consent gate respects visitor decline
+// 5. Cross-origin MCP consent gate respects visitor decline
 const declineRes = await runtime._executeSiteAction("call_remote_mcp_tool", { query: "test" });
 assert.equal(declineRes.ok, false);
 assert.match(declineRes.reason, /declined/i);
 
-console.log("JS_RUNTIME_TESTS: 4/4 PASSED | traces=", traces.length);
+// 6. Personal Digital Brain memory teaching + retrieval
+const teach = teachMemoryNote("Weekend Flight", "Flight leaves Saturday at 6:30 PM from Gate B12.");
+assert.equal(teach.ok, true);
+const rMem = await runtime.runTurn({ prompt: "When does my flight leave?", byokConfig: null });
+assert.match(rMem.answer, /Gate B12/);
+assert.equal(rMem.verification.ok, true);
+
+console.log("JS_RUNTIME_TESTS: 6/6 PASSED | traces=", traces.length);

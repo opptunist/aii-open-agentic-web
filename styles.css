@@ -282,6 +282,49 @@ a.pill:hover {
   font-family: "Plus Jakarta Sans", sans-serif;
 }
 
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+button.story-card {
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+button.story-card:hover {
+  border-color: rgba(129, 140, 248, 0.5);
+  background: #16161c;
+  transform: translateY(-2px);
+}
+button.story-card.danger:hover {
+  border-color: rgba(244, 63, 94, 0.55);
+}
+.story-num {
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #a5b4fc;
+}
+button.story-card.danger .story-num { color: #fda4af; }
+.story-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.story-desc {
+  margin: 0;
+  font-size: 0.79rem;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 /* Primary Split Workspace */
 .workspace {
   display: grid;
@@ -577,6 +620,6 @@ pre {
 }
 
 @media (max-width: 960px) {
-  .hero, .workspace { grid-template-columns: 1fr; }
+  .hero, .workspace, .story-grid { grid-template-columns: 1fr; }
   .nav-inner, .page { padding-left: 18px; padding-right: 18px; }
 }

@@ -49,6 +49,46 @@ const CLAIM_NUM_RE = /(?:\$\s*[0-9][0-9,]*(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?%)/g;
 
 const STOP_TOKENS = new Set(["a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "for", "how", "i", "in", "is", "it", "me", "my", "of", "on", "or", "our", "see", "the", "this", "to", "what", "when", "where", "which", "who", "with", "you", "your"]);
 
+let USER_MEMORY_DOCS = [];
+try {
+  if (typeof globalThis.localStorage !== "undefined") {
+    const raw = globalThis.localStorage.getItem("aii_digital_brain_notes");
+    if (raw) USER_MEMORY_DOCS = JSON.parse(raw);
+  }
+} catch {
+  USER_MEMORY_DOCS = [];
+}
+
+export function getUserMemoryDocs() {
+  return [...USER_MEMORY_DOCS];
+}
+
+export function teachMemoryNote(title, text) {
+  const cleanTitle = String(title || "Personal Note").trim().slice(0, 120);
+  const cleanText = String(text || "").trim().slice(0, 1200);
+  if (!cleanText) return { ok: false, reason: "Note text cannot be empty." };
+  const inj = inspectCamelSafety(cleanText, "user_note");
+  if (!inj.safe) return { ok: false, reason: `Blocked unsafe content in note (${inj.blocked_pattern}).` };
+  const entry = {
+    doc_id: `my-brain-${USER_MEMORY_DOCS.length + 1}`,
+    line_no: 1,
+    title: cleanTitle,
+    text: cleanText,
+    tags: ["personal", "digital-brain", "custom"],
+    personal: true,
+  };
+  USER_MEMORY_DOCS.unshift(entry);
+  USER_MEMORY_DOCS = USER_MEMORY_DOCS.slice(0, 25);
+  try {
+    if (typeof globalThis.localStorage !== "undefined") {
+      globalThis.localStorage.setItem("aii_digital_brain_notes", JSON.stringify(USER_MEMORY_DOCS));
+    }
+  } catch {
+    // non-browser environment keeps in memory
+  }
+  return { ok: true, saved: entry, total_personal_notes: USER_MEMORY_DOCS.length };
+}
+
 export function searchVerifiedKnowledge(query, limit = 4) {
   const tokens = String(query || "")
     .toLowerCase()
@@ -57,14 +97,16 @@ export function searchVerifiedKnowledge(query, limit = 4) {
   if (!tokens.length) {
     return { ok: true, query, hits_count: 0, citations: [] };
   }
-  const scored = VERIFIED_KNOWLEDGE_DOCS.map((doc) => {
-    const hay = `${doc.title} ${doc.text} ${doc.tags.join(" ")}`.toLowerCase();
-    let score = 0;
+  const allDocs = [...USER_MEMORY_DOCS, ...VERIFIED_KNOWLEDGE_DOCS];
+  const scored = allDocs.map((doc) => {
+    const hay = `${doc.title} ${doc.text} ${(doc.tags || []).join(" ")}`.toLowerCase();
+    let hits = 0;
     for (const tok of tokens) {
       const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (new RegExp(`\\b${esc}`, "i").test(hay)) score += 1;
+      if (new RegExp(`\\b${esc}`, "i").test(hay)) hits += 1;
     }
-    return { ...doc, score };
+    const boost = doc.personal ? 0.5 : 0;
+    return { ...doc, score: hits > 0 ? hits + boost : 0 };
   })
     .filter((d) => d.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -74,7 +116,7 @@ export function searchVerifiedKnowledge(query, limit = 4) {
     ok: true,
     query,
     hits_count: scored.length,
-    citations: scored.map((d) => ({ ref: `${d.doc_id}:${d.line_no}`, title: d.title, text: d.text, score: d.score })),
+    citations: scored.map((d) => ({ ref: `${d.doc_id}:${d.line_no}`, title: d.title, text: d.text, score: d.score, personal: Boolean(d.personal) })),
   };
 }
 
@@ -98,7 +140,7 @@ export function verifyClaimProvenance(claimText, allowedUrls = VERIFIED_BASE_URL
   }
   const urls = txt.match(URL_RE) || [];
   const badUrls = urls.filter((u) => !allowedUrls.some((base) => u.startsWith(base)));
-  const corpus = VERIFIED_KNOWLEDGE_DOCS.map((d) => d.text).join(" ");
+  const corpus = [...USER_MEMORY_DOCS, ...VERIFIED_KNOWLEDGE_DOCS].map((d) => d.text).join(" ");
   const nums = txt.match(CLAIM_NUM_RE) || [];
   const badNums = nums.filter((n) => !corpus.includes(n));
   const ok = badUrls.length === 0 && badNums.length === 0;
