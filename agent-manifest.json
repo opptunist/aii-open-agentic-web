@@ -1,0 +1,86 @@
+{
+  "brand": "Aii Grounded Agentic Web (CaMeL + WebFTS5)",
+  "networks": [
+    {
+      "name": "aii_grounded_web",
+      "front_man": "aii_concierge",
+      "hocon": "./aii_grounded_web.network.json",
+      "description": "Browser-native multi-agent knowledge, provenance verification, and CaMeL security inspector with optional user-consented 22-tool MCP federation.",
+      "tags": [
+        "agentified-website",
+        "open-agentic-web",
+        "camel-security",
+        "provenance-verifier",
+        "fts5-grounding"
+      ],
+      "sample_queries": [
+        "Verify the Aii SQLite FTS5 benchmark metrics and explain how zero-quota edge RAG works.",
+        "Audit whether a message promising 99.9% ROI at https://unknown.example/deal is safe or ungrounded.",
+        "List what registered site actions this agentic website exposes and what requires human confirmation.",
+        "Search the verified workspace knowledge base for HippoRAG and Neuralese v2 compression."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://emxea-aii-jarvis-brain.hf.space",
+    "https://worldwideagenticweb.org"
+  ],
+  "peer_policy": {
+    "mode": "consent_allowlist",
+    "deny_origins": [],
+    "note": "Enforces CaMeL strict origin separation: peer sites run inside browser sandbox with deny-by-default sly_data, requiring explicit visitor consent before cross-origin loading."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "aii_grounded_web",
+    "front_man": "aii_concierge",
+    "available": true,
+    "endpoint": "https://emxea-aii-jarvis-brain.hf.space/mcp",
+    "note": "Static browser site runs completely standalone; visitors may opt in via explicit confirmation to federate with the companion CORS-enabled 22-tool MCP brain."
+  },
+  "theme": {
+    "primary": "#38bdf8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "aii_grounded_web",
+        "front_man": "aii_concierge",
+        "aliases": [
+          "aii_grounded_web",
+          "aii_concierge"
+        ],
+        "url": "aii_grounded_web"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "search_verified_knowledge",
+      "verify_claim_provenance",
+      "inspect_camel_safety",
+      "inspect_network_manifest",
+      "call_remote_mcp_tool"
+    ]
+  }
+}

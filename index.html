@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aii Grounded Agentic Web — Open Agentic Web MVP 0.3 + CaMeL</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <div class="row">
+      <strong>🌐 Aii Grounded Agentic Web</strong>
+      <span id="specPill" class="pill ok">MVP 0.3 Spec: Checking…</span>
+      <span id="modePill" class="pill">Mode: Zero-Key Browser</span>
+      <a href="./agent-manifest.json" target="_blank" class="pill">agent-manifest.json</a>
+      <a href="./aii_grounded_web.network.json" target="_blank" class="pill">network.json</a>
+      <a href="./agent-mcp.json" target="_blank" class="pill">agent-mcp.json</a>
+    </div>
+    <div class="row">
+      <a href="https://emxea-aii-jarvis-brain.hf.space" target="_blank" class="pill ok">22-Tool MCP Brain</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-2">
+      <div class="card">
+        <h2 style="margin-top:0;">🤖 Browser-Native Agent Network (`aii_concierge`)</h2>
+        <p class="meta">Runs purely in your browser per Open Agentic Web MVP 0.3: declarative JSON graph, strict CaMeL taint separation, fail-closed provenance gating, zero site-host LLM keys.</p>
+        <div id="sampleQueries" class="row" style="margin:10px 0;"></div>
+        <div id="chatBox" class="chat-box"></div>
+        <div class="row">
+          <input id="promptInput" placeholder="Ask a question, paste an untrusted claim/URL to audit, or inspect capabilities..." />
+          <button id="sendBtn" class="primary">Run In Browser</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <label class="check"><input id="useMcpToggle" type="checkbox" /> Also allow consent-gated remote MCP federation (`emxea/aii-jarvis-brain`)</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🔑 Visitor BYOK Router (Zero Server Lock-In)</h3>
+        <p class="meta">Your API key stays solely inside your browser session and is never transmitted to peer agent sites (`sly_data` deny-by-default). Leave key blank for Zero-Key Browser mode.</p>
+        <div style="display:grid;gap:10px;">
+          <select id="providerPreset">
+            <option value="zero">Zero-Key Offline Deterministic Browser Mode ($0)</option>
+            <option value="openrouter">OpenRouter (:free) — https://openrouter.ai/api/v1</option>
+            <option value="otari">Mozilla Otari Router — https://api.otari.ai/api/v1</option>
+            <option value="groq">Groq OpenAI-Compatible — https://api.groq.com/openai/v1</option>
+          </select>
+          <input id="baseUrlInput" value="https://openrouter.ai/api/v1" placeholder="LLM Router Base URL" />
+          <input id="modelInput" value="openrouter/free" placeholder="Model ID (e.g. openrouter/free, qwen/qwen3.8-27b)" />
+          <input id="apiKeyInput" type="password" placeholder="Optional Visitor BYOK API Key (stays in browser only)" />
+        </div>
+        <hr style="border-color:var(--border);margin:14px 0;" />
+        <h3 style="margin-top:0;">🔗 Peer Agent Site Federation</h3>
+        <p class="meta">Load another Open Agentic Web site by URL (`agent-manifest.json`), inspect its peer policy, and execute with visitor consent.</p>
+        <div class="row">
+          <input id="peerUrlInput" placeholder="https://example.org/agent-site" />
+          <button id="loadPeerBtn">Inspect Peer Manifest</button>
+        </div>
+        <pre id="peerOut" style="margin-top:10px;display:none;"></pre>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">🛡️ Live Execution Trace &amp; CaMeL Trust Audit</h3>
+        <pre id="traceOut">Ready. Pick a sample prompt or submit your own to see live tool execution &amp; CaMeL security verification.</pre>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">📋 Published Manifest &amp; Spec Conformance</h3>
+        <pre id="manifestSummary">Loading agent-manifest.json…</pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="consentModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 style="margin-top:0;">🔒 Visitor Consent Required (CaMeL Boundary)</h3>
+      <p id="consentDesc" class="meta"></p>
+      <pre id="consentPayload"></pre>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button id="consentDenyBtn">Deny</button>
+        <button id="consentAllowBtn" class="primary">Approve This Action</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

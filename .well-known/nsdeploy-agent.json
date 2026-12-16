@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "aii_grounded_web",
+  "front_man": "aii_concierge",
+  "available": true,
+  "endpoint": "https://emxea-aii-jarvis-brain.hf.space/mcp"
+}
