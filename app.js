@@ -441,4 +441,43 @@ loadPeerBtn.addEventListener("click", async () => {
   }
 });
 
+// Benchmarks & Capabilities Board
+const BENCHMARK_SUITES = [
+  { suite: "HotpotQA (val)", note: "Multi-hop EM · T4 v2 / Blackwell v4", base: 8.0, aii: 34.0, gain: "4.25× GAIN", save: "-12.5% tokens (v4)" },
+  { suite: "SQuAD v2 (val)", note: "Answerable EM 8→40% · 44.0% EM +gate", base: 20.0, aii: 44.0, gain: "5.0× ANS", save: "-14.7% tokens (v4)" },
+  { suite: "SciQ (test)", note: "EM + 68.2% F1 · 0.0% selective loss", base: 30.0, aii: 58.0, gain: "+28.0 PTS", save: "-24.9% tokens (v4)" },
+  { suite: "ARC-Challenge (test)", note: "Science reasoning · 72% T4 v2 / 68% v5", base: 66.0, aii: 72.0, gain: "+6.0 PTS", save: "-59.6% tokens (v5)" },
+  { suite: "MMLU (57-subj test)", note: "Academic EM · v5 logit-gap + FTS5", base: 34.0, aii: 42.0, gain: "+8.0 PTS", save: "-36.3% tokens (v5)" },
+];
+
+const benchBars = document.getElementById("benchBars");
+if (benchBars) {
+  benchBars.innerHTML = BENCHMARK_SUITES.map(
+    (b) => `<div class="bench-row">
+      <div><div class="bench-suite">${b.suite}</div><div class="bench-suite-sub">${b.note}</div></div>
+      <div class="bar-stack">
+        <div class="bar-line"><span class="bar-lbl">NO DB</span><div class="bar-track"><div class="bar-fill" style="width:${b.base}%"></div></div><span class="bar-val">${b.base.toFixed(1)}%</span></div>
+        <div class="bar-line"><span class="bar-lbl hi">WITH AII</span><div class="bar-track"><div class="bar-fill aii" style="width:${b.aii}%"></div></div><span class="bar-val hi">${b.aii.toFixed(1)}%</span></div>
+      </div>
+      <div class="bench-delta"><div class="bench-gain">${b.gain}</div><div class="bench-save">${b.save}</div></div>
+    </div>`
+  ).join("");
+}
+
+for (const btn of document.querySelectorAll(".bench-subbtn")) {
+  btn.addEventListener("click", () => {
+    const view = btn.dataset.bview;
+    for (const b of document.querySelectorAll(".bench-subbtn")) b.classList.toggle("active", b.dataset.bview === view);
+    for (const p of document.querySelectorAll(".bench-pane")) p.classList.toggle("active", p.id === `bview-${view}`);
+  });
+}
+
+for (const tryBtn of document.querySelectorAll("[data-try]")) {
+  tryBtn.addEventListener("click", () => {
+    promptInput.value = tryBtn.getAttribute("data-try") || "";
+    submitPrompt();
+    chatBox?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
 boot();

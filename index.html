@@ -191,6 +191,100 @@
         </div>
       </div>
     </section>
+
+    <section class="hw-box bench-board" aria-label="Verified Benchmarks and System Capabilities">
+      <div class="bench-head">
+        <div>
+          <div class="hero-kicker">[02] MEASURED RESULTS &amp; HARDWARE BENCHMARKS · n=50 HELD-OUT PER SUITE</div>
+          <h2 class="panel-title" style="margin-top:4px;">Verified Benchmarks &amp; Capabilities</h2>
+          <p class="panel-sub">Zero test-split leakage on Qwen3-1.7B (`T4` / `Blackwell MIG`), 4-core CPU `llama.cpp`, and fail-closed `aii_verifier`.</p>
+        </div>
+        <div class="bench-subtabs" role="tablist">
+          <button type="button" class="bench-subbtn active" data-bview="scores">Accuracy Benchmarks</button>
+          <button type="button" class="bench-subbtn" data-bview="edge">Edge CPU &amp; Verifier</button>
+          <button type="button" class="bench-subbtn" data-bview="caps">Full Capabilities (22+5)</button>
+        </div>
+      </div>
+
+      <div id="bview-scores" class="bench-pane active">
+        <div id="benchBars" class="bench-rows"></div>
+        <p class="meta">All numbers logged in <a href="https://github.com/opptunist/aii-zero-quota-agent/blob/main/docs/BENCHMARK_REPORT.md" target="_blank" style="color:var(--ok);">BENCHMARK_REPORT.md</a> &amp; <a href="https://huggingface.co/datasets/emxea/aii-frontier-fts5-knowledge" target="_blank" style="color:var(--ok);">HF 645k Pack</a>. Test splits excluded from FTS5 index.</p>
+      </div>
+
+      <div id="bview-edge" class="bench-pane">
+        <div class="metric-grid-4">
+          <div class="cap-card">
+            <div>
+              <div class="cap-tag">SQLITE FTS5 ARCHIVE</div>
+              <div class="cap-title">645,143 Facts</div>
+              <p class="story-desc">296.74 MB portable `.sqlite.gz` (794.93 MB raw). Lookup runs in 62.55 ms warm on Windows CPU and 130.9 ms p50 on Blackwell host.</p>
+            </div>
+            <div class="cap-num">62.55 ms</div>
+          </div>
+          <div class="cap-card">
+            <div>
+              <div class="cap-tag">4-CORE CPU · $0 API</div>
+              <div class="cap-title">Offline llama.cpp</div>
+              <p class="story-desc">Runs Qwen3-0.6B-Q4_K_M (379 MB) in a 3,918 MiB RAM container with ~2.5 GiB free — no cloud key or daily quota required.</p>
+            </div>
+            <div class="cap-num">41.6–43.8 tok/s</div>
+          </div>
+          <div class="cap-card">
+            <div>
+              <div class="cap-tag">ADVERSARIAL GATE</div>
+              <div class="cap-title">Fail-Closed Verifier</div>
+              <p class="story-desc">Rejects 84.8% of 33 RAG decoys (where naive substring checks accept 100.0%) at 76.2% certified precision with SHA-256 receipts.</p>
+            </div>
+            <div class="cap-num">84.8% BLOCKED</div>
+          </div>
+          <div class="cap-card">
+            <div>
+              <div class="cap-tag">NEURALESE V2 + PPR</div>
+              <div class="cap-title">Compression + CRAG</div>
+              <p class="story-desc">Packs BM25 + HippoRAG Personalized PageRank hits into dense @N2 frames with CRAG abstention gating under 10 ms.</p>
+            </div>
+            <div class="cap-num">4.5× COMPACT</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bview-caps" class="bench-pane">
+        <div class="metric-grid-4">
+          <div class="cap-card">
+            <div>
+              <div class="cap-tag">01 // BROWSER BRAIN ($0)</div>
+              <div class="cap-title">Personal Vault &amp; Quiz</div>
+              <p class="story-desc">Save device-local notes (Teach tab), verify exact recall via Active Quiz, run BYOK (Otari / OpenRouter / Groq), and audit 5 MVP 0.3 tools.</p>
+            </div>
+            <button type="button" class="chip" data-try="What is in the verified knowledge base for SQLite FTS5?">Test In Terminal</button>
+          </div>
+          <div class="cap-card">
+            <div>
+              <div class="cap-tag">02 // EDGE RAG ENGINE</div>
+              <div class="cap-title">TARG + CRAG + Two-Hop</div>
+              <p class="story-desc">Skips unneeded RAG calls via confidence + abstention detection to save 24.9%–59.6% prompt tokens while answering 2-hop queries offline.</p>
+            </div>
+            <button type="button" class="chip" data-try="Verify the Aii SQLite FTS5 benchmark metrics and explain how zero-quota edge RAG works.">Test In Terminal</button>
+          </div>
+          <div class="cap-card">
+            <div>
+              <div class="cap-tag">03 // SECURITY SHIELD</div>
+              <div class="cap-title">CaMeL + HITL Bouncer</div>
+              <p class="story-desc">Separates untrusted external text from privileged control tools, blocks invented URLs/ROIs, and locks external calls behind approval modals.</p>
+            </div>
+            <button type="button" class="chip danger" data-try="Audit https://unknown.example/deal promising 99.9% ROI">Test Trap Audit</button>
+          </div>
+          <div class="cap-card">
+            <div>
+              <div class="cap-tag">04 // 22-TOOL CLOUD v5</div>
+              <div class="cap-title">MoA + MCTS + Radar</div>
+              <p class="story-desc">Parallel Mixture-of-Agents Council, LATS MCTS, Titans Surprise Memory, AlphaEvolve, Durable StateGraph, Money Radar &amp; AIDE Kaggle ML.</p>
+            </div>
+            <a href="https://emxea-aii-jarvis-brain.hf.space" target="_blank" class="pill" style="justify-content:center;">Open Cloud Brain v5</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div id="consentModal" class="modal-backdrop" role="dialog" aria-modal="true">
